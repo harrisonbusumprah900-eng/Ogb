@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ogb Chat</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;margin:0;padding:10px}
+h2{text-align:center;color:#25D366}
+#chat{height:60vh;overflow-y:auto;background:#222;padding:10px;border-radius:10px}
+.msg{background:#333;padding:8px 10px;margin:6px 0;border-radius:10px}
+.msg b{color:#25D366}
+input{width:100%;padding:12px;margin-top:8px;border-radius:8px;border:none;font-size:16px}
+button{width:100%;padding:13px;margin-top:8px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:17px;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>Ogb Chat 💬</h2>
+<input id="name" placeholder="Your name">
+<div id="chat"></div>
+<input id="text" placeholder="Type message...">
+<button onclick="sendMsg()">Send</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDUeRoxv2C6v6m7sYqCwU7aXg_7XyL3o7aA",
+  authDomain: "ogb-c1f5d.firebaseapp.com",
+  projectId: "ogb-c1f5d",
+  storageBucket: "ogb-c1f5d.firebasestorage.app",
+  messagingSenderId: "1016425804227",
+  appId: "1:1016425804227:web:c9e1a5fc2a5b6a7d8b9b7f9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const chatDiv = document.getElementById("chat");
+
+const q = query(collection(db, "messages"), orderBy("time"));
+onSnapshot(q, (snap)=>{
+  chatDiv.innerHTML = "";
+  snap.forEach(d=>{
+    const m = d.data();
+    chatDiv.innerHTML += `<div class="msg"><b>${m.name}:</b> ${m.text}</div>`;
+  });
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+});
+
+window.sendMsg = async ()=>{
+  const name = document.getElementById("name").value || "Guest";
+  const text = document.getElementById("text").value;
+  if(!text) return;
+  await addDoc(collection(db, "messages"), {name, text, time: serverTimestamp()});
+  document.getElementById("text").value = "";
+};
+</script>
+</body>
+</html>
